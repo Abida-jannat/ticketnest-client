@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch } from "@/lib/api";
+
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -51,7 +53,7 @@ export default function EditTicketPage() {
         setLoading(true);
         setError("");
 
-        const response = await fetch(
+        const response = await apiFetch(
           `${process.env.NEXT_PUBLIC_API_URL}/api/tickets/vendor?vendorEmail=${encodeURIComponent(
             vendorEmail
           )}`
@@ -214,7 +216,7 @@ export default function EditTicketPage() {
     try {
       setSaving(true);
 
-      const response = await fetch(
+      const response = await apiFetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/tickets/${ticketId}`,
         {
           method: "PATCH",

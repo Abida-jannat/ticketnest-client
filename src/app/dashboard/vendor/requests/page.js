@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch } from "@/lib/api";
+
 import { useEffect, useState } from "react";
 import { useSession } from "@/lib/auth-client";
 import { ListCheck, Check, Xmark } from "@gravity-ui/icons";
@@ -31,7 +33,7 @@ export default function RequestedBookingsPage() {
         setLoading(true);
         setError("");
 
-        const response = await fetch(
+        const response = await apiFetch(
           `${apiUrl}/api/bookings/vendor?vendorEmail=${encodeURIComponent(
             vendorEmail
           )}`
@@ -91,7 +93,7 @@ export default function RequestedBookingsPage() {
     try {
       setUpdatingId(bookingId);
 
-      const response = await fetch(
+      const response = await apiFetch(
         `${apiUrl}/api/bookings/${bookingId}/status`,
         {
           method: "PATCH",

@@ -1,36 +1,26 @@
 import dns from "node:dns";
-
-dns.setServers(["8.8.8.8", "8.8.4.4"]);
-
-
 import { betterAuth } from "better-auth";
+import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 
-const client = new MongoClient(process.env.MONGODB_URI);
+try {
+  dns.setServers(["8.8.8.8", "8.8.4.4"]);
+} catch {
 
+}
+
+const client = new MongoClient(process.env.MONGODB_URI);
 const db = client.db(process.env.AUTH_DB_NAME);
 
 export const auth = betterAuth({
-  emailAndPassword: {
-    enabled: true,
-  },
-
+  emailAndPassword: { enabled: true },
   database: mongodbAdapter(db, { client }),
 
   user: {
     additionalFields: {
-      role: {
-        type: "string",
-        defaultValue: "user",
-        required: false,
-      },
-
-      isFraud: {
-        type: "boolean",
-        defaultValue: false,
-        required: false,
-      },
+      role: { type: "string", defaultValue: "user", required: false, input: false },
+      isFraud: { type: "boolean", defaultValue: false, required: false, input: false },
     },
   },
 
@@ -40,4 +30,7 @@ export const auth = betterAuth({
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
     },
   },
+
+
+  plugins: [jwt()],
 });

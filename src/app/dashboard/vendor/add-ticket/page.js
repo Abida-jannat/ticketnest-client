@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch } from "@/lib/api";
+
 import { useState } from "react";
 import { Plus } from "@gravity-ui/icons";
 import { useSession } from "@/lib/auth-client";
@@ -187,7 +189,7 @@ export default function AddTicketPage() {
       // SEND TO BACKEND
       // ======================================
 
-      const res = await fetch(
+      const res = await apiFetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/tickets`,
         {
           method: "POST",
@@ -291,21 +293,10 @@ export default function AddTicketPage() {
                   Select Transport Type
                 </option>
 
-                <option value="AC Bus">
-                  AC Bus
-                </option>
-
-                <option value="Non-AC Bus">
-                  Non-AC Bus
-                </option>
-
-                <option value="Sleeper Coach">
-                  Sleeper Coach
-                </option>
-
-                <option value="Microbus">
-                  Microbus
-                </option>
+                <option value="Bus">Bus</option>
+                <option value="Train">Train</option>
+                <option value="Launch">Launch</option>
+                <option value="Flight">Flight</option>
               </select>
             </div>
 

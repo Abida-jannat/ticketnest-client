@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch } from "@/lib/api";
+
 import { useEffect, useState } from "react";
 import {
   ChartColumnStacked,
@@ -47,7 +49,7 @@ export default function RevenueOverviewPage() {
         setError("");
 
         // Fetch vendor tickets
-        const ticketsResponse = await fetch(
+        const ticketsResponse = await apiFetch(
           `${apiUrl}/api/tickets/vendor?vendorEmail=${encodeURIComponent(
             vendorEmail
           )}`
@@ -60,7 +62,7 @@ export default function RevenueOverviewPage() {
         const ticketsData = await ticketsResponse.json();
 
         // Fetch vendor bookings
-        const bookingsResponse = await fetch(
+        const bookingsResponse = await apiFetch(
           `${apiUrl}/api/bookings/vendor?vendorEmail=${encodeURIComponent(
             vendorEmail
           )}`
@@ -92,7 +94,7 @@ export default function RevenueOverviewPage() {
   const totalTicketsAdded = tickets.length;
 
   const acceptedBookings = bookings.filter(
-    (booking) => booking.status === "accepted"
+    (booking) => booking.status === "paid"
   );
 
   // Total tickets sold
@@ -137,13 +139,13 @@ export default function RevenueOverviewPage() {
     {
       title: "Tickets Sold",
       value: totalTicketsSold,
-      change: "From accepted bookings",
+      change: "From paid bookings",
       icon: ChartColumnStacked,
     },
     {
       title: "Total Revenue",
       value: `BDT ${totalRevenue.toLocaleString()}`,
-      change: "From accepted bookings",
+      change: "From paid bookings",
       icon: FileDollar,
     },
   ];

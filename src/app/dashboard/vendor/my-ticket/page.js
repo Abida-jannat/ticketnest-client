@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch } from "@/lib/api";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSession } from "@/lib/auth-client";
@@ -35,7 +37,7 @@ export default function MyAddedTicketsPage() {
         setLoading(true);
         setError("");
 
-        const response = await fetch(
+        const response = await apiFetch(
           `${apiUrl}/api/tickets/vendor?vendorEmail=${encodeURIComponent(
             vendorEmail
           )}`
@@ -84,7 +86,7 @@ export default function MyAddedTicketsPage() {
     try {
       setDeletingId(ticketId);
 
-      const response = await fetch(
+      const response = await apiFetch(
         `${apiUrl}/api/tickets/${ticketId}`,
         {
           method: "DELETE",
