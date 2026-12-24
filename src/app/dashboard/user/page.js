@@ -1,146 +1,86 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  FaUser,
-  FaTicketAlt,
-  FaHistory,
-  FaArrowRight,
-} from "react-icons/fa";
+import { FaTicketAlt, FaHourglassHalf, FaCreditCard, FaCheckCircle, FaWallet, FaArrowRight } from "react-icons/fa";
+import { apiFetch } from "@/lib/api";
+import Spinner from "@/components/Spinner";
+import { PageHeader, StatCard, Panel, StatusPie, SimpleBar, groupSum } from "@/components/dashboard/DashboardWidgets";
 
-const dashboardCards = [
-  {
-    title: "User Profile",
-    description:
-      "View and manage your personal account information.",
-    href: "/dashboard/user/profile",
-    icon: FaUser,
-  },
-  {
-    title: "My Booked Tickets",
-    description:
-      "View all the tickets you have booked through TicketNest.",
-    href: "/dashboard/user/booked-tickets",
-    icon: FaTicketAlt,
-  },
-  {
-    title: "Transaction History",
-    description:
-      "Check your booking and payment transaction history.",
-    href: "/dashboard/user/transactions",
-    icon: FaHistory,
-  },
-];
+export default function UserDashboard() {
+  const [bookings, setBookings] = useState([]);
+  const [payments, setPayments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-export default function UserDashboardPage() {
+  useEffect(() => {
+    Promise.all([apiFetch("/api/bookings/user").then((r) => r.json()), apiFetch("/api/payments/user").then((r) => r.json())])
+      .then(([b, p]) => {
+        if (!b.success || !p.success) throw new Error(b.message || p.message || "Failed to load dashboard");
+        setBookings(b.bookings || []);
+        setPayments(p.payments || []);
+      })
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <Spinner />;
+  if (error) return <p className="rounded-2xl border border-red-900/50 bg-red-950/30 p-6 text-sm text-red-400">{error}</p>;
+
+  const count = (s) => bookings.filter((b) => b.status === s).length;
+  const spent = payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  const upcoming = bookings
+    .filter((b) => ["accepted", "paid"].includes(b.status) && new Date(b.departureDateTime) > new Date())
+    .sort((a, b) => new Date(a.departureDateTime) - new Date(b.departureDateTime))[0];
+
   return (
-    <div className="space-y-8">
+    <div>
+      <PageHeader title="User Dashboard" subtitle="Your bookings, payments and upcoming trips." />
 
-      {/* Welcome Section */}
-      <section className="relative overflow-hidden rounded-2xl border border-gray-800 bg-gradient-to-r from-gray-950 via-gray-900 to-gray-950 p-6 sm:p-8">
-        
-        {/* Background Effect */}
-        <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-blue-600/10 blur-3xl" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <StatCard label="Total bookings" value={bookings.length} icon={FaTicketAlt} tone="blue" />
+        <StatCard label="Pending" value={count("pending")} icon={FaHourglassHalf} tone="yellow" />
+        <StatCard label="Ready to pay" value={count("accepted")} icon={FaCreditCard} tone="purple" />
+        <StatCard label="Paid" value={count("paid")} icon={FaCheckCircle} tone="green" />
+        <StatCard label="Total spent" value={`৳${spent.toLocaleString()}`} icon={FaWallet} tone="green" />
+      </div>
 
-        <div className="relative">
-          <p className="text-xs font-bold uppercase tracking-wider text-blue-500">
-            Welcome Back
-          </p>
-
-          <h1 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">
-            Welcome to your TicketNest Dashboard
-          </h1>
-
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-gray-400">
-            Manage your profile, view your booked tickets, and
-            check your transaction history from one place.
-          </p>
-
-          <Link
-            href="/tickets"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-500"
-          >
-            Explore Tickets
-            <FaArrowRight className="text-xs" />
-          </Link>
-        </div>
-      </section>
-
-      {/* Quick Access */}
-      <section>
-        <div className="mb-5">
-          <p className="text-xs font-bold uppercase tracking-wider text-blue-500">
-            Quick Access
-          </p>
-
-          <h2 className="mt-1 text-xl font-bold text-white">
-            Manage Your Account
-          </h2>
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-3">
-          {dashboardCards.map((card) => {
-            const Icon = card.icon;
-
-            return (
-              <Link
-                key={card.href}
-                href={card.href}
-                className="group rounded-2xl border border-gray-800 bg-gray-950 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-blue-500/40 hover:bg-gray-900 hover:shadow-xl hover:shadow-blue-950/20"
-              >
-                <div className="flex items-start justify-between">
-                  
-                  {/* Icon */}
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-600/10 text-blue-400">
-                    <Icon />
-                  </div>
-
-                  {/* Arrow */}
-                  <FaArrowRight className="text-sm text-gray-600 transition group-hover:translate-x-1 group-hover:text-blue-400" />
-                </div>
-
-                <h3 className="mt-5 text-base font-bold text-white transition group-hover:text-blue-400">
-                  {card.title}
-                </h3>
-
-                <p className="mt-2 text-xs leading-5 text-gray-500">
-                  {card.description}
-                </p>
-
-                <div className="mt-5 text-xs font-semibold text-blue-400">
-                  Open Section →
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Bottom Information */}
-      <section className="rounded-2xl border border-gray-800 bg-gray-950 p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          
+      {upcoming && (
+        <div className="mt-6 flex flex-col justify-between gap-3 rounded-2xl border border-blue-500/30 bg-blue-500/10 p-5 sm:flex-row sm:items-center">
           <div>
-            <h3 className="text-base font-bold text-white">
-              Need a ticket?
-            </h3>
-
-            <p className="mt-1 text-xs text-gray-500">
-              Find available buses, trains, cars, and other
-              travel options on TicketNest.
+            <p className="text-xs font-bold uppercase tracking-wider text-blue-400">Next trip</p>
+            <p className="mt-1 text-lg font-black text-white">{upcoming.ticketTitle}</p>
+            <p className="text-sm text-gray-400">
+              {upcoming.from} → {upcoming.to} · {new Date(upcoming.departureDateTime).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
             </p>
           </div>
-
-          <Link
-            href="/tickets"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-700 bg-gray-900 px-4 py-2.5 text-xs font-bold text-white transition hover:border-blue-500 hover:bg-blue-600"
-          >
-            Browse Tickets
-            <FaArrowRight className="text-xs" />
+          <Link href="/dashboard/user/booked-tickets" className="keep-white inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold hover:bg-blue-500">
+            {upcoming.status === "accepted" ? "Pay now" : "View ticket"} <FaArrowRight size={11} />
           </Link>
         </div>
-      </section>
+      )}
 
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <Panel title="Bookings by status">
+          <StatusPie
+            data={[
+              { name: "Pending", value: count("pending"), color: "#eab308" },
+              { name: "Accepted", value: count("accepted"), color: "#3b82f6" },
+              { name: "Paid", value: count("paid"), color: "#22c55e" },
+              { name: "Rejected", value: count("rejected"), color: "#ef4444" },
+            ]}
+          />
+        </Panel>
+        <Panel title="Spending by ticket (৳)">
+          <SimpleBar data={groupSum(payments, (p) => p.ticketTitle, (p) => Number(p.amount || 0))} color="#22c55e" valueLabel="Spent (৳)" />
+        </Panel>
+      </div>
+
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link href="/tickets" className="keep-white rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold hover:bg-blue-500">Browse tickets</Link>
+        <Link href="/dashboard/user/booked-tickets" className="rounded-xl border border-gray-800 bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white hover:border-blue-500">My booked tickets</Link>
+        <Link href="/dashboard/user/transactions" className="rounded-xl border border-gray-800 bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white hover:border-blue-500">Transaction history</Link>
+      </div>
     </div>
   );
 }

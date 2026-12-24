@@ -12,6 +12,8 @@ import {
   FaHome,
   FaSignOutAlt,
   FaTachometerAlt,
+  FaUsers,
+  FaBullhorn,
 } from "react-icons/fa";
 import { useSession, authClient } from "@/lib/auth-client";
 
@@ -32,6 +34,13 @@ const menuItems = {
       href: "/dashboard/user/transactions",
       icon: FaHistory,
     },
+  ],
+
+  admin: [
+    { name: "Admin Profile", href: "/dashboard/admin/profile", icon: FaUser },
+    { name: "Manage Tickets", href: "/dashboard/admin/manage-tickets", icon: FaTicketAlt },
+    { name: "Manage Users", href: "/dashboard/admin/manage-users", icon: FaUsers },
+    { name: "Advertise Tickets", href: "/dashboard/admin/advertise-tickets", icon: FaBullhorn },
   ],
 
   vendor: [
@@ -98,15 +107,10 @@ export default function DashboardSidebar() {
   // Get menu according to role
   const menu = menuItems[role] || menuItems.user;
 
-  const dashboardHref =
-    role === "vendor"
-      ? "/dashboard/vendor"
-      : "/dashboard/user";
+  const dashboardHref = `/dashboard/${menuItems[role] ? role : "user"}`;
 
   const dashboardTitle =
-    role === "vendor"
-      ? "Vendor Dashboard"
-      : "User Dashboard";
+    role === "admin" ? "Admin Dashboard" : role === "vendor" ? "Vendor Dashboard" : "User Dashboard";
 
   const handleLogout = async () => {
     try {

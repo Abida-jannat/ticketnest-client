@@ -61,9 +61,6 @@ export default function AddTicketPage() {
     );
   }
 
-  // ==========================================
-  // SUBMIT
-  // ==========================================
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -73,9 +70,6 @@ export default function AddTicketPage() {
     try {
       const form = e.target;
 
-      // ======================================
-      // CHECK VENDOR INFORMATION
-      // ======================================
 
       if (!vendorName || !vendorEmail) {
         throw new Error(
@@ -83,57 +77,33 @@ export default function AddTicketPage() {
         );
       }
 
-      // ======================================
-      // IMAGE
-      // ======================================
 
       const imageFile =
         form.image.files[0];
 
-      if (!imageFile) {
-        alert(
-          "Please select a ticket banner or bus image."
+      // Image is optional: upload to ImgBB only when a file was chosen
+      let imageUrl = "";
+
+      if (imageFile) {
+        const imageFormData = new FormData();
+        imageFormData.append("image", imageFile);
+
+        const imgbbRes = await fetch(
+          `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
+          {
+            method: "POST",
+            body: imageFormData,
+          }
         );
 
-        setLoading(false);
-        return;
-      }
+        const imgbbData = await imgbbRes.json();
 
-      // ======================================
-      // UPLOAD IMAGE TO IMGBB
-      // ======================================
-
-      const imageFormData =
-        new FormData();
-
-      imageFormData.append(
-        "image",
-        imageFile
-      );
-
-      const imgbbRes = await fetch(
-        `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
-        {
-          method: "POST",
-          body: imageFormData,
+        if (!imgbbData.success) {
+          throw new Error("Image upload failed via ImgBB.");
         }
-      );
 
-      const imgbbData =
-        await imgbbRes.json();
-
-      if (!imgbbData.success) {
-        throw new Error(
-          "Image upload failed via ImgBB."
-        );
+        imageUrl = imgbbData.data.url;
       }
-
-      const imageUrl =
-        imgbbData.data.url;
-
-      // ======================================
-      // PERKS
-      // ======================================
 
       const perks = Array.from(
         form.querySelectorAll(
@@ -143,9 +113,6 @@ export default function AddTicketPage() {
         (el) => el.value
       );
 
-      // ======================================
-      // TICKET PAYLOAD
-      // ======================================
 
       const ticketPayload = {
         title:
@@ -173,8 +140,7 @@ export default function AddTicketPage() {
 
         image: imageUrl,
 
-        // IMPORTANT
-        // From Better Auth session
+
         vendorName,
 
         vendorEmail,
@@ -185,9 +151,6 @@ export default function AddTicketPage() {
         ticketPayload
       );
 
-      // ======================================
-      // SEND TO BACKEND
-      // ======================================
 
       const res = await apiFetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/tickets`,
@@ -208,9 +171,6 @@ export default function AddTicketPage() {
       const result =
         await res.json();
 
-      // ======================================
-      // SUCCESS
-      // ======================================
 
       if (result.success) {
         alert(
@@ -239,9 +199,6 @@ export default function AddTicketPage() {
     }
   };
 
-  // ==========================================
-  // UI
-  // ==========================================
 
   return (
     <div className="mx-auto max-w-3xl pb-12">
@@ -413,14 +370,13 @@ export default function AddTicketPage() {
             {/* Image */}
             <div className="md:col-span-2">
               <label className="mb-2 block text-sm font-medium text-gray-300">
-                Ticket / Bus Image Upload
+                Ticket / Bus Image <span className="text-xs text-gray-500">(optional)</span>
               </label>
 
               <input
                 name="image"
                 type="file"
                 accept="image/*"
-                required
                 className="w-full cursor-pointer rounded-xl border border-gray-800 bg-gray-900 text-sm text-gray-400 file:mr-4 file:rounded-xl file:border-0 file:bg-blue-600 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-white hover:file:bg-blue-500"
               />
             </div>

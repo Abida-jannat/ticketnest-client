@@ -1,123 +1,80 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { FaTicketAlt, FaCheckCircle, FaShoppingCart, FaMoneyBillWave, FaHourglassHalf } from "react-icons/fa";
+import { apiFetch } from "@/lib/api";
+import Spinner from "@/components/Spinner";
+import { PageHeader, StatCard, Panel, StatusPie, SimpleBar, groupSum } from "@/components/dashboard/DashboardWidgets";
 
 export default function VendorDashboard() {
+  const [tickets, setTickets] = useState([]);
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    Promise.all([apiFetch("/api/tickets/vendor").then((r) => r.json()), apiFetch("/api/bookings/vendor").then((r) => r.json())])
+      .then(([t, b]) => {
+        if (!t.success || !b.success) throw new Error(t.message || b.message || "Failed to load dashboard");
+        setTickets(t.tickets || []);
+        setBookings(b.bookings || []);
+      })
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <Spinner />;
+  if (error) return <p className="rounded-2xl border border-red-900/50 bg-red-950/30 p-6 text-sm text-red-400">{error}</p>;
+
+  const paid = bookings.filter((b) => b.status === "paid");
+  const count = (s) => bookings.filter((b) => b.status === s).length;
+  const sold = paid.reduce((sum, b) => sum + Number(b.quantity || 0), 0);
+  const revenue = paid.reduce((sum, b) => sum + Number(b.totalPrice || 0), 0);
+
   return (
-    <div className="min-h-screen bg-gray-950 p-6 md:p-10">
-      <div className="max-w-7xl mx-auto">
+    <div>
+      <PageHeader title="Vendor Dashboard" subtitle="Your tickets, booking requests and earnings at a glance." />
 
-        {/* Header */}
-        <div className="mb-10">
-          <h1 className="text-3xl md:text-4xl font-bold text-white">
-            Vendor Dashboard
-          </h1>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <StatCard label="Tickets added" value={tickets.length} icon={FaTicketAlt} tone="blue" />
+        <StatCard label="Approved" value={tickets.filter((t) => t.verificationStatus === "approved").length} icon={FaCheckCircle} tone="green" />
+        <StatCard label="Tickets sold" value={sold} icon={FaShoppingCart} tone="purple" />
+        <StatCard label="Total revenue" value={`৳${revenue.toLocaleString()}`} icon={FaMoneyBillWave} tone="green" />
+        <StatCard label="Pending requests" value={count("pending")} icon={FaHourglassHalf} tone="yellow" />
+      </div>
 
-          <p className="text-gray-400 mt-2">
-            Manage your tickets, bookings, and vendor profile.
-          </p>
-        </div>
+      <div className="mt-8 grid gap-6 lg:grid-cols-3">
+        <Panel title="Booking requests by status">
+          <StatusPie
+            data={[
+              { name: "Pending", value: count("pending"), color: "#eab308" },
+              { name: "Accepted", value: count("accepted"), color: "#3b82f6" },
+              { name: "Paid", value: count("paid"), color: "#22c55e" },
+              { name: "Rejected", value: count("rejected"), color: "#ef4444" },
+            ]}
+          />
+        </Panel>
+        <Panel title="Revenue by ticket (৳)">
+          <SimpleBar data={groupSum(paid, (b) => b.ticketTitle, (b) => Number(b.totalPrice || 0))} color="#22c55e" valueLabel="Revenue (৳)" />
+        </Panel>
+        <Panel title="Tickets by verification">
+          <SimpleBar
+            data={[
+              { name: "Pending", value: tickets.filter((t) => t.verificationStatus === "pending").length },
+              { name: "Approved", value: tickets.filter((t) => t.verificationStatus === "approved").length },
+              { name: "Rejected", value: tickets.filter((t) => t.verificationStatus === "rejected").length },
+            ]}
+            color="#3b82f6"
+            valueLabel="Tickets"
+          />
+        </Panel>
+      </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-
-          <div className="bg-gray-950 border border-gray-800 rounded-xl p-6 shadow-sm">
-            <p className="text-gray-400 text-sm">
-              My Tickets
-            </p>
-
-            <h2 className="text-3xl font-bold text-white mt-2">
-              0
-            </h2>
-          </div>
-
-          <div className="bg-gray-950 border border-gray-800 rounded-xl p-6 shadow-sm">
-            <p className="text-gray-400 text-sm">
-              Bookings
-            </p>
-
-            <h2 className="text-3xl font-bold text-white mt-2">
-              0
-            </h2>
-          </div>
-
-          <div className="bg-gray-950 border border-gray-800 rounded-xl p-6 shadow-sm">
-            <p className="text-gray-400 text-sm">
-              Vendor Account
-            </p>
-
-            <h2 className="text-lg font-semibold text-green-500 mt-2">
-              Active
-            </h2>
-          </div>
-        </div>
-
-        {/* Dashboard Actions */}
-        <div>
-          <h2 className="text-2xl font-bold text-white mb-6">
-            Quick Actions
-          </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-
-            {/* Add New Ticket */}
-            <Link
-              href="/dashboard/vendor/add-ticket"
-              className="bg-gray-950 border border-gray-800 rounded-xl p-6 shadow-sm hover:shadow-md hover:border-blue-400 transition"
-            >
-              <h3 className="text-xl font-semibold text-white mb-2">
-                Add New Ticket
-              </h3>
-
-              <p className="text-gray-400 text-sm">
-                Create and submit a new ticket for approval.
-              </p>
-            </Link>
-
-            {/* My Added Tickets */}
-            <Link
-              href="/dashboard/vendor/my-tickets"
-              className="bg-gray-950 border border-gray-800 rounded-xl p-6 shadow-sm hover:shadow-md hover:border-blue-400 transition"
-            >
-              <h3 className="text-xl font-semibold text-white mb-2">
-                My Added Tickets
-              </h3>
-
-              <p className="text-gray-400 text-sm">
-                View and manage all tickets you have added.
-              </p>
-            </Link>
-
-            {/* Booking Requests */}
-            <Link
-              href="/dashboard/vendor/bookings"
-              className="bg-gray-950 border border-gray-800 rounded-xl p-6 shadow-sm hover:shadow-md hover:border-blue-400 transition"
-            >
-              <h3 className="text-xl font-semibold text-white mb-2">
-                Booking Requests
-              </h3>
-
-              <p className="text-gray-400 text-sm">
-                View and manage booking requests from users.
-              </p>
-            </Link>
-
-            {/* Vendor Profile */}
-            <Link
-              href="/dashboard/vendor/profile"
-              className="bg-gray-950 border border-gray-800 rounded-xl p-6 shadow-sm hover:shadow-md hover:border-blue-400 transition"
-            >
-              <h3 className="text-xl font-semibold text-white mb-2">
-                Vendor Profile
-              </h3>
-
-              <p className="text-gray-400 text-sm">
-                View and manage your vendor account information.
-              </p>
-            </Link>
-
-          </div>
-        </div>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link href="/dashboard/vendor/add-ticket" className="keep-white rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold hover:bg-blue-500">Add a ticket</Link>
+        <Link href="/dashboard/vendor/requests" className="rounded-xl border border-gray-800 bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white hover:border-blue-500">Booking requests{count("pending") ? ` (${count("pending")})` : ""}</Link>
+        <Link href="/dashboard/vendor/revenue" className="rounded-xl border border-gray-800 bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white hover:border-blue-500">Revenue overview</Link>
       </div>
     </div>
   );

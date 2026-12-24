@@ -28,12 +28,12 @@ export default function DashboardPage() {
 
     // Vendor
     if (role === "vendor") {
-      router.replace("/dashboard/vendor/profile");
+      router.replace("/dashboard/vendor");
       return;
     }
 
     // Normal user
-    router.replace("/dashboard/user/profile");
+    router.replace("/dashboard/user");
   }, [session, isPending, router]);
 
   return (
