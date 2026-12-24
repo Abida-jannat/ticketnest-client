@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch } from "@/lib/api";
+
 import { useEffect, useState } from "react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -14,7 +16,7 @@ export default function ManageUsersPage() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(`${API_URL}/api/users`, {
+      const response = await apiFetch(`${API_URL}/api/users`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -56,7 +58,7 @@ export default function ManageUsersPage() {
 
   const changeRole = async (id, role) => {
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/api/users/${id}/role`,
         {
           method: "PATCH",
@@ -106,7 +108,7 @@ export default function ManageUsersPage() {
     }
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/api/users/${id}/fraud`,
         {
           method: "PATCH",

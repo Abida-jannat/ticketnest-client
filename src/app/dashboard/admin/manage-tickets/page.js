@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch } from "@/lib/api";
+
 import { useEffect, useState } from "react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -15,7 +17,7 @@ export default function ManageTicketsPage() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/api/tickets`,
         {
           method: "GET",
@@ -78,7 +80,7 @@ export default function ManageTicketsPage() {
     status
   ) => {
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/api/tickets/${id}/status`,
         {
           method: "PATCH",

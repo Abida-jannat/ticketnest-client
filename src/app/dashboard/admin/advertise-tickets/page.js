@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch } from "@/lib/api";
+
 import { useEffect, useState } from "react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -14,7 +16,7 @@ export default function AdvertiseTicketsPage() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/api/tickets`,
         {
           cache: "no-store",
@@ -75,7 +77,7 @@ export default function AdvertiseTicketsPage() {
     try {
       setUpdatingId(ticket._id);
 
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/api/tickets/${ticket._id}/advertise`,
         {
           method: "PATCH",
