@@ -13,12 +13,17 @@ try {
 const client = new MongoClient(process.env.MONGODB_URI);
 const db = client.db(process.env.AUTH_DB_NAME);
 
+const appUrl = (process.env.BETTER_AUTH_URL || "http://localhost:3000").replace(/\/$/, "");
+
 export const auth = betterAuth({
+  baseURL: appUrl,
+  trustedOrigins: [appUrl, "http://localhost:3000", "https://*.vercel.app"],
   emailAndPassword: { enabled: true },
   database: mongodbAdapter(db, { client }),
 
   user: {
     additionalFields: {
+
       role: { type: "string", defaultValue: "user", required: false, input: false },
       isFraud: { type: "boolean", defaultValue: false, required: false, input: false },
     },
